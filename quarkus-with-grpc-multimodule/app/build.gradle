@@ -9,8 +9,9 @@ repositories {
 }
 
 dependencies {
-    implementation project(':model')
+    implementation project(':model-quarkus')
     implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    implementation 'com.google.protobuf:protobuf-java'
     implementation 'io.quarkus:quarkus-grpc'
     implementation 'io.quarkus:quarkus-arc'
     testImplementation 'io.quarkus:quarkus-junit5'

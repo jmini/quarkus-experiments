@@ -10,18 +10,31 @@ repositories {
 }
 
 configurations {
-  grpcPostProcessor
+    protoCfg
 }
 
 dependencies {
     implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
-    implementation 'io.quarkus:quarkus-grpc'
-    grpcPostProcessor "io.quarkus:quarkus-grpc-codegen:$quarkusPlatformVersion"
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+    implementation 'com.google.protobuf:protobuf-java'
+    implementation 'com.google.protobuf:protobuf-java-util'
+    implementation 'io.grpc:grpc-stub'
+    implementation 'io.grpc:grpc-protobuf'
 }
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+task protoJar(type: Jar) {
+    archiveClassifier = 'proto'
+    from sourceSets.main.proto
+}
+
+artifacts {
+    archives protoJar
+    protoCfg protoJar
 }
 
 test {
@@ -46,31 +59,13 @@ protobuf {
     grpc {
       artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
     }
-    quarkusGrpc {
-      artifact = "io.quarkus:quarkus-grpc-protoc-plugin:$quarkusPlatformVersion:shaded@jar"
-    }
   }
 
   generateProtoTasks {
     all().configureEach { task ->
       task.plugins {
         grpc { }
-        quarkusGrpc { }
       }
     }
   }
-}
-
-task grpcPostProcessing(type: JavaExec) {
-    classpath = configurations.grpcPostProcessor
-    mainClass = 'io.quarkus.grpc.codegen.GrpcPostProcessing'
-    args = [ "${buildDir}/generated/sources/proto/main/grpc" ]
-}
-
-tasks.named('generateProto') {
-    finalizedBy('grpcPostProcessing')
-}
-
-tasks.named('compileJava') {
-    dependsOn('grpcPostProcessing')
 }

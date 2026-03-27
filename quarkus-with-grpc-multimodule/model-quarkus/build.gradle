@@ -1,0 +1,82 @@
+plugins {
+    id 'java'
+    id 'com.google.protobuf' version '0.9.5'
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+configurations {
+  grpcPostProcessor
+}
+
+dependencies {
+    protobuf project(path: ':model', configuration: 'protoCfg') 
+    implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    grpcPostProcessor "io.quarkus:quarkus-grpc-codegen:$quarkusPlatformVersion"
+    implementation 'com.google.protobuf:protobuf-java'
+    implementation 'com.google.protobuf:protobuf-java-util'
+    implementation 'io.grpc:grpc-stub'
+    implementation 'io.grpc:grpc-protobuf'
+    implementation 'io.quarkus:quarkus-grpc'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+test {
+    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
+}
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+compileTestJava {
+    options.encoding = 'UTF-8'
+}
+
+String protobufVersion = "3.25.5"
+String grpcVersion = "1.69.1"
+protobuf {
+  protoc {
+    artifact = "com.google.protobuf:protoc:$protobufVersion"
+  }
+  plugins {
+    grpc {
+      artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
+    }
+    quarkusGrpc {
+      artifact = "io.quarkus:quarkus-grpc-protoc-plugin:$quarkusPlatformVersion:shaded@jar"
+    }
+  }
+
+  generateProtoTasks {
+    all().configureEach { task ->
+      task.plugins {
+        grpc { }
+        quarkusGrpc {
+          option 'java_package = "com.example.tutorial.protos"'
+        }
+      }
+    }
+  }
+}
+
+task grpcPostProcessing(type: JavaExec) {
+    classpath = configurations.grpcPostProcessor
+    mainClass = 'io.quarkus.grpc.codegen.GrpcPostProcessing'
+    args = [ "${buildDir}/generated/sources/proto/main/grpc" ]
+}
+
+tasks.named('generateProto') {
+    finalizedBy('grpcPostProcessing')
+}
+
+tasks.named('compileJava') {
+    dependsOn('grpcPostProcessing')
+}
