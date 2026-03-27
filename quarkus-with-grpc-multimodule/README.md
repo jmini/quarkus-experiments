@@ -33,10 +33,24 @@ If you want to build an _über-jar_, execute the following command:
 
 The application, packaged as an _über-jar_, is now runnable using `java -jar build/*-runner.jar`.
 
-## Provided Code
+## Test the GRPC service:
 
-### gRPC
+List all the grpc services using the reflection:
 
-Create your first gRPC service
+```
+grpcurl -plaintext localhost:9000 list
+```
 
-[Related guide section...](https://quarkus.io/guides/grpc-getting-started)
+Call the "SayHello" service with `grpcurl`
+
+```
+grpcurl -plaintext -d '{ "name": "alice" }'  localhost:9000 hello.HelloGrpc/SayHello     
+```
+
+## Use the java client:
+
+Via gradle:
+
+```
+./gradlew client:run
+```

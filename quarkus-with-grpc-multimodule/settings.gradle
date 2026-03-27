@@ -13,3 +13,4 @@ rootProject.name='quarkus-with-grpc-multimodule'
 include(':app')
 include(':model')
 include(':model-quarkus')
+include(':client')
