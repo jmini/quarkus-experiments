@@ -54,3 +54,14 @@ Via gradle:
 ```
 ./gradlew client:run
 ```
+
+## Module setup:
+
+* `:model`: contains the `*.proto` file in `src/main/proto` and produces:
+    - `jar` containing the grpc java code derived from the proto file.
+    - `jar` with the `proto` classifier, containing only the `*.proto` files.
+* `:model-quarkus`
+    - uses the `:model` jar with `proto` classifier to access the same `*.proto` sources file
+    - create a grpc java specialised for quarkus code.
+* `:app`: quarkus application, uses `:model-quarkus`
+* `:client`: java application, uses `:model`
