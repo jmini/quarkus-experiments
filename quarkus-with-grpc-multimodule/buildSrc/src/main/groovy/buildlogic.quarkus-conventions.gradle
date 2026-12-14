@@ -1,0 +1,16 @@
+plugins {
+    id 'buildlogic.java-common-conventions'
+    id 'io.quarkus'
+}
+
+test {
+    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

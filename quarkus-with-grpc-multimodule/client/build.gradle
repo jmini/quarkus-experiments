@@ -1,10 +1,5 @@
 plugins {
-    id 'application'
-}
-
-repositories {
-    mavenCentral()
-    mavenLocal()
+    id 'buildlogic.java-application-conventions'
 }
 
 dependencies {
@@ -25,22 +20,4 @@ jar {
 
 application {
     mainClass = 'org.acme.client.Client'
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-test {
-    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
-}
-
-compileJava {
-    options.encoding = 'UTF-8'
-    options.compilerArgs << '-parameters'
-}
-
-compileTestJava {
-    options.encoding = 'UTF-8'
 }

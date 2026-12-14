@@ -1,12 +1,5 @@
 plugins {
-    id 'java'
-    //id 'io.quarkus'
-    id 'com.google.protobuf' version '0.9.5'
-}
-
-repositories {
-    mavenCentral()
-    mavenLocal()
+    id 'buildlogic.java-proto-conventions'
 }
 
 configurations {
@@ -22,11 +15,6 @@ dependencies {
     implementation 'io.grpc:grpc-protobuf'
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
 task protoJar(type: Jar) {
     archiveClassifier = 'proto'
     from sourceSets.main.proto
@@ -37,24 +25,8 @@ artifacts {
     protoCfg protoJar
 }
 
-test {
-    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
-}
-compileJava {
-    options.encoding = 'UTF-8'
-    options.compilerArgs << '-parameters'
-}
-
-compileTestJava {
-    options.encoding = 'UTF-8'
-}
-
-String protobufVersion = "3.25.5"
 String grpcVersion = "1.69.1"
 protobuf {
-  protoc {
-    artifact = "com.google.protobuf:protoc:$protobufVersion"
-  }
   plugins {
     grpc {
       artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
