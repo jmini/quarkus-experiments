@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation("io.quarkus:io.quarkus.gradle.plugin:3.21.3")
+    implementation("io.quarkus:io.quarkus.gradle.plugin:3.40.2")
     implementation("com.google.protobuf:com.google.protobuf.gradle.plugin:0.9.5")
     implementation("org.kordamp.gradle.jandex:org.kordamp.gradle.jandex.gradle.plugin:2.3.0")
 }
