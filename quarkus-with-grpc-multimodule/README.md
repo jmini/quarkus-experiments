@@ -63,5 +63,10 @@ Via gradle:
 * `:model-quarkus`
     - uses the `:model` jar with `proto` classifier to access the same `*.proto` sources file
     - create a grpc java specialised for quarkus code.
+* `:model-doc`
+    - uses the `:model` jar with `proto` classifier, like `:model-quarkus`
+    - generates the documentation written in the `.proto` comments with [protoc-gen-doc](https://github.com/pseudomuto/protoc-gen-doc), instead of code:
+      - `jar` containing only `model-doc.json`, for code that reads the documentation, for example with [protodoc4j](https://github.com/unblu/protodoc4j) (`com.unblu.protodoc4j:protodoc4j` on Maven Central), the Java model of protoc-gen-doc's JSON;
+      - `build/proto-reference/proto-reference.md`, a human-readable reference (`./gradlew model-doc:protoReference`).
 * `:app`: quarkus application, uses `:model-quarkus`
 * `:client`: java application, uses `:model`

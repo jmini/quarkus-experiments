@@ -6,14 +6,20 @@ option java_outer_classname = "HelloGrpcProto";
 
 package hello;
 
+// Greets people by name.
 service HelloGrpc {
+    // Returns a greeting for the given name.
     rpc SayHello (HelloRequest) returns (HelloReply) {}
 }
 
+// Who to greet.
 message HelloRequest {
+    // The name of the person to greet.
     string name = 1;
 }
 
+// The greeting.
 message HelloReply {
+    // The greeting text, for example "Hello alice".
     string message = 1;
 }
