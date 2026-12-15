@@ -1,53 +1,10 @@
+// The Quarkus classes of :model's protos (grpc-java plus Quarkus's Mutiny stubs), for Quarkus
+// applications. Same Java package as :model-java: an application uses one flavour, never both.
 plugins {
-    id 'buildlogic.java-proto-conventions'
-}
-
-configurations {
-  grpcPostProcessor
+    id 'java-library'
+    id 'buildlogic.protoc-quarkus-conventions'
 }
 
 dependencies {
-    protobuf project(path: ':model', configuration: 'protoCfg') 
-    implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
-    grpcPostProcessor "io.quarkus:quarkus-grpc-codegen:$quarkusPlatformVersion"
-    implementation 'com.google.protobuf:protobuf-java'
-    implementation 'com.google.protobuf:protobuf-java-util'
-    implementation 'io.grpc:grpc-stub'
-    implementation 'io.grpc:grpc-protobuf'
-    implementation 'io.quarkus:quarkus-grpc'
-}
-
-String grpcVersion = "1.69.1"
-protobuf {
-  plugins {
-    grpc {
-      artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
-    }
-    quarkusGrpc {
-      artifact = "io.quarkus:quarkus-grpc-protoc-plugin:$quarkusPlatformVersion:shaded@jar"
-    }
-  }
-
-  generateProtoTasks {
-    all().configureEach { task ->
-      task.plugins {
-        grpc { }
-        quarkusGrpc { }
-      }
-    }
-  }
-}
-
-task grpcPostProcessing(type: JavaExec) {
-    classpath = configurations.grpcPostProcessor
-    mainClass = 'io.quarkus.grpc.codegen.GrpcPostProcessing'
-    args = [ "${buildDir}/generated/sources/proto/main/grpc" ]
-}
-
-tasks.named('generateProto') {
-    finalizedBy('grpcPostProcessing')
-}
-
-tasks.named('compileJava') {
-    dependsOn('grpcPostProcessing')
+    protobuf project(path: ':model', configuration: 'protoCfg')
 }

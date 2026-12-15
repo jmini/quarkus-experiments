@@ -1,0 +1,49 @@
+plugins {
+    id 'buildlogic.java-common-conventions'
+    id 'com.google.protobuf'
+    id 'buildlogic.quarkus-versions'
+}
+
+dependencies {
+    // the proto source itself is not declared here: which project provides the '.proto' files is
+    // specific to the repository, so each module adds its own
+    //   protobuf project(path: '<proto project>', configuration: 'protoCfg')
+    implementation 'com.google.protobuf:protobuf-java'
+    implementation 'com.google.protobuf:protobuf-java-util'
+    implementation 'io.grpc:grpc-stub'
+    implementation 'io.grpc:grpc-protobuf'
+}
+
+// protoc and the grpc plugin are native tools, not library dependencies: the platform cannot pick
+// their versions. protocVersion and grpcVersion (gradle.properties) are the versions of protoc and
+// protoc-gen-grpc-java that the Quarkus BOM manages, so the generated code matches the protobuf-java
+// and grpc-java it picks for the classpath.
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:$protocVersion"
+    }
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:$grpcVersion"
+        }
+    }
+
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.plugins {
+                grpc { }
+            }
+            task.generateDescriptorSet = true
+            task.descriptorSetOptions.includeSourceInfo = true
+            task.descriptorSetOptions.includeImports = true
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

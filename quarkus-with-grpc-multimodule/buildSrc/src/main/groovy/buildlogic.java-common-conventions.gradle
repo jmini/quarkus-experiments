@@ -31,7 +31,3 @@ compileJava {
 compileTestJava {
     options.encoding = 'UTF-8'
 }
-
-tasks.withType(GenerateModuleMetadata).configureEach {
-    suppressedValidationErrors.add('enforced-platform')
-}

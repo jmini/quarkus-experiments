@@ -1,15 +1,17 @@
+// A plain Java client: the plain flavour :model-java, no Quarkus jar and no Quarkus BOM constraint.
+// The BOM only picks the versions inside this build (buildlogic.quarkus-versions).
 plugins {
     id 'buildlogic.java-application-conventions'
+    id 'buildlogic.quarkus-versions'
 }
 
 dependencies {
-    implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
     implementation 'com.google.protobuf:protobuf-java'
     implementation 'com.google.protobuf:protobuf-java-util'
     implementation 'io.grpc:grpc-stub'
     implementation 'io.grpc:grpc-protobuf'
     implementation 'io.grpc:grpc-netty-shaded'
-    implementation project(':model')
+    implementation project(':model-java')
 }
 
 jar {

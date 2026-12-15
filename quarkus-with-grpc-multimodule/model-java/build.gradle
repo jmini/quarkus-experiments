@@ -1,0 +1,9 @@
+// The plain grpc-java classes of :model's protos, for clients that must not depend on Quarkus.
+plugins {
+    id 'java-library'
+    id 'buildlogic.protoc-java-conventions'
+}
+
+dependencies {
+    protobuf project(path: ':model', configuration: 'protoCfg')
+}

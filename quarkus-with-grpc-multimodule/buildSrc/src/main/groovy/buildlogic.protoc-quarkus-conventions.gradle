@@ -1,0 +1,42 @@
+plugins {
+    id 'buildlogic.protoc-conventions'
+}
+
+configurations {
+    grpcPostProcessor
+}
+
+dependencies {
+    grpcPostProcessor "io.quarkus:quarkus-grpc-codegen:$quarkusPlatformVersion"
+    implementation 'io.quarkus:quarkus-grpc'
+}
+
+protobuf {
+    plugins {
+        quarkusGrpc {
+            artifact = "io.quarkus:quarkus-grpc-protoc-plugin:$quarkusPlatformVersion:shaded@jar"
+        }
+    }
+
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.plugins {
+                quarkusGrpc { }
+            }
+        }
+    }
+}
+
+def grpcPostProcessingTask = tasks.register('grpcPostProcessing', JavaExec) {
+    classpath = configurations.grpcPostProcessor
+    mainClass = 'io.quarkus.grpc.codegen.GrpcPostProcessing'
+    args = [ layout.buildDirectory.dir('generated/sources/proto/main/grpc').get().asFile.absolutePath ]
+}
+
+tasks.named('generateProto') {
+    finalizedBy(grpcPostProcessingTask)
+}
+
+tasks.named('compileJava') {
+    dependsOn(grpcPostProcessingTask)
+}

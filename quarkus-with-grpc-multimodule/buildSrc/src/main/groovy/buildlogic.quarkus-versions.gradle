@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+// The Quarkus BOM picks the versions of this module's dependencies, so they are declared without one,
+// but it is not published: a plain JVM consumer (a client library, the plain model flavour) must not get
+// the whole Quarkus BOM as strict constraints on its own classpath. The BOM sits on a configuration that
+// only the classpaths of this build extend, and the publication carries the resolved versions instead.
+// A Quarkus module does not use this: it declares `implementation enforcedPlatform(<quarkus bom>)`, and
+// its consumers are Quarkus applications that enforce the same BOM anyway.
+
+configurations {
+    quarkusVersions {
+        canBeConsumed = false
+        canBeResolved = false
+    }
+}
+
+dependencies {
+    quarkusVersions enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+}
+
+// compileProtoPath / testCompileProtoPath exist only with the protobuf plugin: they resolve the
+// dependencies' '.proto' files, from the same versionless declarations.
+def versionedConfigurations = ['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath',
+                               'compileProtoPath', 'testCompileProtoPath']
+configurations.matching { it.name in versionedConfigurations }.configureEach {
+    extendsFrom configurations.quarkusVersions
+}
+
+// Not applying maven-publish here: a module that is not published must not get publishing tasks.
+pluginManager.withPlugin('maven-publish') {
+    publishing.publications.withType(MavenPublication).configureEach {
+        versionMapping {
+            usage('java-api') {
+                fromResolutionOf('runtimeClasspath')
+            }
+            usage('java-runtime') {
+                fromResolutionResult()
+            }
+        }
+    }
+}

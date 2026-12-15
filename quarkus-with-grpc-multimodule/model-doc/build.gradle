@@ -3,9 +3,10 @@
 // - JSON, published in this module's jar as 'model-doc.json' (at the root of the jar), for code that
 //   reads it, for example with protodoc4j (com.unblu.protodoc4j:protodoc4j, the Java model of this JSON);
 // - Markdown, a human-readable reference (see `protoReference` below).
-// No Java code is generated: the classes come from :model and :model-quarkus.
+// No Java code is generated: the classes come from :model-java and :model-quarkus. The shared
+// convention still provides protoc, at the version of the platform, like for the other flavours.
 plugins {
-    id 'buildlogic.java-proto-conventions'
+    id 'buildlogic.protoc-conventions'
 }
 
 dependencies {
@@ -33,6 +34,7 @@ protobuf {
                 remove java
             }
             task.plugins {
+                remove grpc
                 // Options are joined with ',': --docJson_out=json,model-doc.json:<outputDir>
                 docJson {
                     option 'json'
@@ -67,12 +69,4 @@ tasks.register('protoReference', Copy) {
 
 tasks.named('assemble') {
     dependsOn 'protoReference'
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
 }

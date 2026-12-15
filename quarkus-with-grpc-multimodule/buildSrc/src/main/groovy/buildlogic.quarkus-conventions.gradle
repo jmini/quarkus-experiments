@@ -14,3 +14,9 @@ publishing {
         }
     }
 }
+
+// A Quarkus application declares `implementation enforcedPlatform(<quarkus bom>)` and publishes it:
+// its consumers are Quarkus applications that enforce the same BOM anyway.
+tasks.withType(GenerateModuleMetadata).configureEach {
+    suppressedValidationErrors.add('enforced-platform')
+}

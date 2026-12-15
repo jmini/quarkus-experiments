@@ -1,0 +1,8 @@
+plugins {
+    id 'buildlogic.protoc-conventions'
+}
+
+dependencies {
+    // the stock grpc-java output annotates generated classes with javax.annotation.Generated
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+}
